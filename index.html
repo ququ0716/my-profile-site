@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>별빛소풍 | Frontend Developer</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#0a0a0a',
+                            800: '#141414',
+                            700: '#1a1a1a',
+                            600: '#242424',
+                        },
+                        accent: {
+                            blue: '#4A9EF5',
+                            gray: '#6B7280',
+                        }
+                    },
+                    borderRadius: {
+                        '2xl': '1rem',
+                        '3xl': '1.5rem',
+                    }
+                },
+            },
+        }
+    </script>
+
+    <!-- Custom Styles -->
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #0a0a0a;
+        }
+
+        /* Card Styles */
+        .card {
+            background: linear-gradient(145deg, #1a1a1a 0%, #141414 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .card-light {
+            background: linear-gradient(145deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card-light:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Typing Animation */
+        .typing-text::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #4A9EF5;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Fade In Animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Stagger animation delays */
+        .fade-in:nth-child(1) { transition-delay: 0.1s; }
+        .fade-in:nth-child(2) { transition-delay: 0.2s; }
+        .fade-in:nth-child(3) { transition-delay: 0.3s; }
+        .fade-in:nth-child(4) { transition-delay: 0.4s; }
+
+        /* Progress Bar Animation */
+        .progress-bar {
+            width: 0;
+            transition: width 1.5s ease-in-out;
+        }
+
+        .progress-bar.animate {
+            width: var(--progress-width);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #4A9EF5;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            right: 3px;
+            transition: 0.3s;
+        }
+
+        .toggle-switch.off {
+            background: #374151;
+        }
+
+        .toggle-switch.off::after {
+            right: auto;
+            left: 3px;
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Decorative pattern */
+        .pattern-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-white font-sans antialiased">
+
+    <!-- Header / Navigation -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 bg-dark-900/90 backdrop-blur-md border-b border-white/5 transition-all duration-300">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="#home" class="flex items-center gap-2 text-xl font-bold text-white hover:opacity-80 transition-opacity">
+                    <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                        <span class="text-dark-900 text-sm font-black">B</span>
+                    </div>
+                    <span>별빛소풍</span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <ul class="hidden md:flex items-center space-x-8">
+                    <li><a href="#home" class="text-gray-400 hover:text-white transition-colors text-sm font-medium">Home</a></li>
+                    <li><a href="#about" class="text-gray-400 hover:text-white transition-colors text-sm font-medium">About</a></li>
+                    <li><a href="#skills" class="text-gray-400 hover:text-white transition-colors text-sm font-medium">Skills</a></li>
+                    <li><a href="#projects" class="text-gray-400 hover:text-white transition-colors text-sm font-medium">Projects</a></li>
+                    <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors text-sm font-medium">Contact</a></li>
+                </ul>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <ul id="mobile-menu" class="hidden md:hidden mt-4 space-y-4 pb-4">
+                <li><a href="#home" class="block text-gray-400 hover:text-white transition-colors">Home</a></li>
+                <li><a href="#about" class="block text-gray-400 hover:text-white transition-colors">About</a></li>
+                <li><a href="#skills" class="block text-gray-400 hover:text-white transition-colors">Skills</a></li>
+                <li><a href="#projects" class="block text-gray-400 hover:text-white transition-colors">Projects</a></li>
+                <li><a href="#contact" class="block text-gray-400 hover:text-white transition-colors">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section - Bento Grid Style -->
+    <section id="home" class="min-h-screen pt-24 pb-12 px-4 md:px-6">
+        <div class="container mx-auto max-w-7xl">
+            <!-- Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 gap-4 auto-rows-[180px]">
+
+                <!-- Main Hero Card - Large -->
+                <div class="fade-in card rounded-3xl p-8 md:col-span-4 lg:col-span-4 row-span-2 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute inset-0 pattern-bg"></div>
+                    <div class="relative z-10">
+                        <p class="text-accent-blue text-sm font-medium mb-2 tracking-wide">FRONTEND DEVELOPER</p>
+                        <h1 class="text-4xl md:text-6xl font-bold leading-tight gradient-text">
+                            WE LINK<br>THE LINES<br>TO CREATE<br>MORE.
+                        </h1>
+                    </div>
+                    <div class="relative z-10 flex items-center gap-4 mt-4">
+                        <div class="flex -space-x-2">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 border-2 border-dark-700 flex items-center justify-center text-xs">JS</div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-green-600 border-2 border-dark-700 flex items-center justify-center text-xs">PY</div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 border-2 border-dark-700 flex items-center justify-center text-xs">+</div>
+                        </div>
+                        <span class="text-gray-500 text-sm">별빛소풍.dev</span>
+                    </div>
+                </div>
+
+                <!-- Month/Progress Card -->
+                <div class="fade-in card-light rounded-3xl p-6 md:col-span-2 lg:col-span-2 row-span-1 flex flex-col justify-between">
+                    <div>
+                        <p class="text-gray-600 text-xs font-medium mb-1">LEARNING JOURNEY</p>
+                        <h3 class="text-dark-900 text-2xl font-bold">1 MONTH</h3>
+                    </div>
+                    <div class="flex gap-1">
+                        <div class="w-3 h-3 rounded-full bg-accent-blue"></div>
+                        <div class="w-3 h-3 rounded-full bg-accent-blue"></div>
+                        <div class="w-3 h-3 rounded-full bg-accent-blue"></div>
+                        <div class="w-3 h-3 rounded-full bg-accent-blue"></div>
+                        <div class="w-3 h-3 rounded-full bg-gray-300"></div>
+                        <div class="w-3 h-3 rounded-full bg-gray-300"></div>
+                        <div class="w-3 h-3 rounded-full bg-gray-300"></div>
+                    </div>
+                    <p class="text-gray-500 text-xs">Shape your Vision in 30 Days.</p>
+                </div>
+
+                <!-- Profile Card -->
+                <div class="fade-in card rounded-3xl p-0 md:col-span-2 lg:col-span-2 row-span-1 overflow-hidden relative">
+                    <div class="absolute inset-0 bg-gradient-to-br from-gray-700 to-gray-900"></div>
+                    <div class="relative z-10 h-full flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-2xl mb-2">
+                                👨‍💻
+                            </div>
+                            <p class="text-white font-medium">별빛소풍</p>
+                            <p class="text-gray-400 text-xs">비전공자 개발자</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logo/Brand Card -->
+                <div class="fade-in card rounded-3xl p-6 md:col-span-3 lg:col-span-3 row-span-1 flex items-center justify-center">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center">
+                            <svg class="w-8 h-8 text-dark-900" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                            </svg>
+                        </div>
+                        <span class="text-4xl font-bold text-white tracking-tight">별빛소풍</span>
+                    </div>
+                </div>
+
+                <!-- Switch Card -->
+                <div class="fade-in card-light rounded-3xl p-6 md:col-span-2 lg:col-span-2 row-span-1 flex flex-col justify-between">
+                    <h3 class="text-dark-900 text-xl font-bold leading-tight">SWITCH<br>TO<br>BETTER.</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600 text-sm">Precision</span>
+                            <div class="toggle-switch"></div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600 text-sm">Guesswork</span>
+                            <div class="toggle-switch off"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Color Palette Card -->
+                <div class="fade-in card rounded-3xl p-4 md:col-span-1 lg:col-span-1 row-span-1 flex items-center justify-center">
+                    <div class="flex gap-1">
+                        <div class="w-4 h-24 rounded-full bg-dark-900"></div>
+                        <div class="w-4 h-24 rounded-full bg-gray-600"></div>
+                        <div class="w-4 h-24 rounded-full bg-gray-400"></div>
+                        <div class="w-4 h-24 rounded-full bg-gray-200"></div>
+                        <div class="w-4 h-24 rounded-full bg-white"></div>
+                    </div>
+                </div>
+
+                <!-- Chaos Card - Large -->
+                <div class="fade-in card-light rounded-3xl p-8 md:col-span-3 lg:col-span-3 row-span-1 relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-10">
+                        <svg viewBox="0 0 200 200" class="w-full h-full">
+                            <path fill="currentColor" d="M100,10 Q150,50 100,100 T100,190 Q50,150 100,100 T100,10" class="text-gray-400"/>
+                        </svg>
+                    </div>
+                    <div class="relative z-10 flex flex-col h-full justify-between">
+                        <div class="w-8 h-8 bg-dark-900 rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 010 12z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-dark-900 text-3xl font-bold">WE SHAPE<br>THE CHAOS</h3>
+                            <a href="#projects" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-dark-900 text-white text-sm font-medium rounded-full hover:bg-dark-800 transition-colors">
+                                Learn more
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 px-4 md:px-6">
+        <div class="container mx-auto max-w-7xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <!-- About Title Card -->
+                <div class="fade-in card rounded-3xl p-8 flex flex-col justify-between min-h-[300px]">
+                    <div>
+                        <p class="text-accent-blue text-sm font-medium mb-2 tracking-wide">ABOUT ME</p>
+                        <h2 class="text-4xl md:text-5xl font-bold gradient-text">프론트엔드<br>개발자</h2>
+                    </div>
+                    <p class="text-gray-400 text-lg leading-relaxed">
+                        비전공자로 개발의 세계에 첫 발을 내딛은 프론트엔드 개발자입니다.
+                    </p>
+                </div>
+
+                <!-- Story Card -->
+                <div class="fade-in card-light rounded-3xl p-8 flex flex-col justify-between min-h-[300px]">
+                    <div class="w-12 h-12 bg-dark-900 rounded-xl flex items-center justify-center mb-4">
+                        <span class="text-2xl">🚀</span>
+                    </div>
+                    <div>
+                        <h3 class="text-dark-900 text-2xl font-bold mb-4">끊임없이 성장하는</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            매일 새로운 기술을 배우고 성장하는 것을 즐기며,
+                            사용자 경험을 개선하는 아름다운 인터페이스를 만드는 데
+                            열정을 가지고 있습니다.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Contact Info Card -->
+                <div class="fade-in card rounded-3xl p-8 md:col-span-2">
+                    <div class="flex flex-wrap gap-6 items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-gray-400 text-sm">Email</p>
+                                <p class="text-white font-medium">ququ18@gmail.com</p>
+                            </div>
+                        </div>
+                        <a href="mailto:ququ18@gmail.com" class="px-6 py-3 bg-white text-dark-900 font-medium rounded-full hover:bg-gray-100 transition-colors">
+                            Get in Touch
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-20 px-4 md:px-6">
+        <div class="container mx-auto max-w-7xl">
+            <div class="fade-in mb-12">
+                <p class="text-accent-blue text-sm font-medium mb-2 tracking-wide">SKILLS</p>
+                <h2 class="text-4xl md:text-5xl font-bold gradient-text">기술 스택</h2>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+                <!-- Python Card -->
+                <div class="fade-in card rounded-3xl p-6 md:col-span-2 min-h-[200px] flex flex-col justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-2xl flex items-center justify-center text-3xl">
+                            🐍
+                        </div>
+                        <div>
+                            <h3 class="text-white text-xl font-bold">Python</h3>
+                            <p class="text-accent-blue text-sm">Learning</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="h-2 bg-dark-600 rounded-full overflow-hidden mb-2">
+                            <div class="progress-bar h-full bg-gradient-to-r from-accent-blue to-blue-400 rounded-full" style="--progress-width: 60%"></div>
+                        </div>
+                        <p class="text-gray-500 text-sm">기초 문법부터 실무 활용까지 꾸준히 학습 중</p>
+                    </div>
+                </div>
+
+                <!-- Always Learning -->
+                <div class="fade-in card-light rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                    <span class="text-4xl mb-3">📚</span>
+                    <span class="text-dark-900 font-semibold">Always<br>Learning</span>
+                </div>
+
+                <!-- Problem Solving -->
+                <div class="fade-in card rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                    <span class="text-4xl mb-3">🎯</span>
+                    <span class="text-white font-semibold">Problem<br>Solving</span>
+                </div>
+
+                <!-- Collaboration -->
+                <div class="fade-in card rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                    <span class="text-4xl mb-3">🤝</span>
+                    <span class="text-white font-semibold">Team<br>Collaboration</span>
+                </div>
+
+                <!-- Creative -->
+                <div class="fade-in card-light rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+                    <span class="text-4xl mb-3">💡</span>
+                    <span class="text-dark-900 font-semibold">Creative<br>Thinking</span>
+                </div>
+
+                <!-- More Skills Coming -->
+                <div class="fade-in card rounded-3xl p-6 md:col-span-2 flex items-center justify-center">
+                    <div class="text-center">
+                        <p class="text-gray-400 text-sm mb-2">더 많은 기술 스택 준비 중</p>
+                        <p class="text-white text-2xl font-bold">Coming Soon...</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-20 px-4 md:px-6">
+        <div class="container mx-auto max-w-7xl">
+            <div class="fade-in mb-12">
+                <p class="text-accent-blue text-sm font-medium mb-2 tracking-wide">PROJECTS</p>
+                <h2 class="text-4xl md:text-5xl font-bold gradient-text">프로젝트</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <!-- Project 1 -->
+                <div class="fade-in group card rounded-3xl overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center relative">
+                        <span class="text-6xl">🌐</span>
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-white group-hover:text-accent-blue transition-colors">포트폴리오 웹사이트</h3>
+                        <p class="text-gray-400 mb-4 text-sm">개인 포트폴리오를 위한 반응형 웹사이트 프로젝트</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-white/10 text-white text-xs rounded-full">HTML</span>
+                            <span class="px-3 py-1 bg-white/10 text-white text-xs rounded-full">CSS</span>
+                            <span class="px-3 py-1 bg-white/10 text-white text-xs rounded-full">JavaScript</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="fade-in group card rounded-3xl overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center relative">
+                        <span class="text-6xl">🐍</span>
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-white group-hover:text-accent-blue transition-colors">Python 데이터 분석</h3>
+                        <p class="text-gray-400 mb-4 text-sm">Python을 활용한 데이터 분석 및 시각화 프로젝트</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-white/10 text-white text-xs rounded-full">Python</span>
+                            <span class="px-3 py-1 bg-white/10 text-white text-xs rounded-full">Pandas</span>
+                            <span class="px-3 py-1 bg-white/10 text-white text-xs rounded-full">Matplotlib</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="fade-in group card rounded-3xl overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-purple-600 to-purple-800 flex items-center justify-center relative">
+                        <span class="text-6xl">🤖</span>
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-white group-hover:text-accent-blue transition-colors">자동화 스크립트</h3>
+                        <p class="text-gray-400 mb-4 text-sm">반복 작업을 자동화하는 Python 스크립트 개발</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-white/10 text-white text-xs rounded-full">Python</span>
+                            <span class="px-3 py-1 bg-white/10 text-white text-xs rounded-full">Automation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 - Coming Soon -->
+                <div class="fade-in group card rounded-3xl overflow-hidden">
+                    <div class="h-48 bg-gradient-to-br from-gray-600 to-gray-800 flex items-center justify-center relative">
+                        <span class="text-6xl">📱</span>
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-white group-hover:text-accent-blue transition-colors">Coming Soon</h3>
+                        <p class="text-gray-400 mb-4 text-sm">새로운 프로젝트를 준비 중입니다. 기대해 주세요!</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-accent-blue/20 text-accent-blue text-xs rounded-full">In Progress</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 px-4 md:px-6">
+        <div class="container mx-auto max-w-7xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <!-- Contact Title Card -->
+                <div class="fade-in card rounded-3xl p-8 flex flex-col justify-between min-h-[400px]">
+                    <div>
+                        <p class="text-accent-blue text-sm font-medium mb-2 tracking-wide">CONTACT</p>
+                        <h2 class="text-4xl md:text-5xl font-bold gradient-text mb-6">연락하기</h2>
+                        <p class="text-gray-400 text-lg leading-relaxed">
+                            프로젝트 협업이나 궁금한 점이 있으시면 언제든지 연락해 주세요!
+                        </p>
+                    </div>
+                    <div class="space-y-4">
+                        <a href="mailto:ququ18@gmail.com" class="flex items-center gap-4 text-white hover:text-accent-blue transition-colors">
+                            <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <span class="font-medium">ququ18@gmail.com</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contact Form Card -->
+                <div class="fade-in card-light rounded-3xl p-8 min-h-[400px]">
+                    <form class="space-y-4" id="contact-form">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="name" class="block text-gray-600 text-sm mb-2 font-medium">이름</label>
+                                <input type="text" id="name" name="name"
+                                    class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-dark-900 text-dark-900 placeholder-gray-400 transition-colors"
+                                    placeholder="홍길동">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-gray-600 text-sm mb-2 font-medium">이메일</label>
+                                <input type="email" id="email" name="email"
+                                    class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-dark-900 text-dark-900 placeholder-gray-400 transition-colors"
+                                    placeholder="example@email.com">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="message" class="block text-gray-600 text-sm mb-2 font-medium">메시지</label>
+                            <textarea id="message" name="message" rows="5"
+                                class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-dark-900 text-dark-900 placeholder-gray-400 transition-colors resize-none"
+                                placeholder="메시지를 입력해 주세요..."></textarea>
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-dark-900 hover:bg-dark-800 text-white px-8 py-4 rounded-xl font-medium transition-all hover:scale-[1.02]">
+                            메시지 보내기
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 md:px-6 border-t border-white/5">
+        <div class="container mx-auto max-w-7xl">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 bg-white rounded-md flex items-center justify-center">
+                        <span class="text-dark-900 text-xs font-black">B</span>
+                    </div>
+                    <span class="text-gray-400 text-sm">© 2024 별빛소풍. All rights reserved.</span>
+                </div>
+                <a href="#home" id="back-to-top"
+                    class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm">
+                    <span>맨 위로</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            if (mobileMenu.classList.contains('hidden')) {
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            } else {
+                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+            }
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            });
+        });
+
+        // Scroll Animations (Intersection Observer)
+        const fadeElements = document.querySelectorAll('.fade-in');
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    const progressBars = entry.target.querySelectorAll('.progress-bar');
+                    progressBars.forEach(bar => bar.classList.add('animate'));
+                }
+            });
+        }, observerOptions);
+
+        fadeElements.forEach(el => observer.observe(el));
+
+        // Progress bar animation on Skills section
+        const skillsSection = document.getElementById('skills');
+        const skillsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const progressBars = entry.target.querySelectorAll('.progress-bar');
+                    progressBars.forEach(bar => bar.classList.add('animate'));
+                }
+            });
+        }, { threshold: 0.3 });
+
+        skillsObserver.observe(skillsSection);
+
+        // Contact Form Handler
+        const contactForm = document.getElementById('contact-form');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+
+            const mailtoLink = `mailto:ququ18@gmail.com?subject=포트폴리오 문의 - ${encodeURIComponent(name)}&body=${encodeURIComponent(`이름: ${name}\n이메일: ${email}\n\n메시지:\n${message}`)}`;
+
+            window.location.href = mailtoLink;
+        });
+
+        // Header scroll effect
+        const header = document.getElementById('header');
+
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 100) {
+                header.classList.add('shadow-lg');
+            } else {
+                header.classList.remove('shadow-lg');
+            }
+        });
+    </script>
+</body>
+</html>
